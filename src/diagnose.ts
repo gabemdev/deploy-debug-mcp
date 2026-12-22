@@ -182,7 +182,7 @@ export async function tracePullRequest(github: GitHub, docker: Docker, repo: str
     `Head commit ${short(pr.head.sha)}${pr.merged && pr.merge_commit_sha ? `, merged as ${short(pr.merge_commit_sha)}` : ""}`,
     untrusted("pull request", [`Title: ${pr.title}`, `Author: ${pr.user?.login ?? "unknown"}`, `Branch: ${pr.head.ref} into ${pr.base.ref}`, ...changed(files)].join("\n"))
   ];
-  if (named.length > 0) out.push("", "Files changed in this PR that the failure output names. Look here first:", untrusted("file names", named.slice(0, 10).join("\n")));
+  if (named.length > 0) out.push("", "Files changed in this PR that the failure output names. Look here first:", untrusted("file names", named.slice(0, 10).map(n => n.samePath ? n.file : `${n.file} (same file name, different path)`).join("\n")));
   if (diagnoses.length > 0) out.push("", "## Failed workflow runs", ...diagnoses.map(d => d.text));
   if (failed.length > 3) out.push(`${failed.length - 3} more failed runs not shown: ${failed.slice(3).map(r => r.id).join(", ")}. Use diagnose_run.`);
   if (typeof external === "string") out.push("", `Checks outside GitHub Actions could not be read: ${external}`);

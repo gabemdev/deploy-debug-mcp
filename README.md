@@ -26,6 +26,28 @@ On 90 real GitHub Actions logs from [ci-triage-lab](https://github.com/Yassine-E
 
 `npm run demo` breaks real containers in seven ways, plus one healthy control, and checks each diagnosis. It gets 8 of 8. I wrote those scenarios myself, so read that as a regression test and not as a benchmark.
 
+## Example
+
+[PR #1](https://github.com/gabemdev/deploy-debug-mcp/pull/1) is broken on purpose. It makes the demo app need a setting that nobody provides. I built an image from the PR's merge commit, started it on a local Docker host, and called `trace_pull_request`. This is the real output, shortened:
+
+```
+# gabemdev/deploy-debug-mcp#1: open
+- CI failed: "CI".
+- A container built from this PR is broken: shop-web.
+
+Files changed in this PR that the failure output names. Look here first:
+  demo/app.js (same file name, different path)
+
+Job "test": failure, in step 8 "Diagnose real broken containers"
+Showing 76 of 473 log lines. Most likely cause: line 246.
+  246|    32| Error: PRICING_URL is not set
+
+Container shop-web: BROKEN
+State: restarting, exit code 1
+   45| Error: PRICING_URL is not set
+Match: exact ("image label has the PR's merge commit")
+```
+
 ## Tools
 
 | Tool | What it answers |

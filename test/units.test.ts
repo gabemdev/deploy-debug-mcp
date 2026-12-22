@@ -107,9 +107,14 @@ describe("matching containers to a PR", () => {
 
 describe("suspects", () => {
   it("finds changed files that a stack trace names", () => {
-    expect(suspects(["src/price.ts", "README.md", "src/index.ts"], "at /home/runner/work/shop/shop/src/price.ts:12:3")).toEqual(["src/price.ts"]);
+    expect(suspects(["src/price.ts", "README.md", "src/index.ts"], "at /home/runner/work/shop/shop/src/price.ts:12:3")).toEqual([{ file: "src/price.ts", samePath: true }]);
   });
-  it("does not match on a common file name alone", () => {
+  it("finds a file that the image moved, and says the path differs", () => {
+    expect(suspects(["demo/app.js"], "file:///app/app.js:26")).toEqual([{ file: "demo/app.js", samePath: false }]);
+    expect(suspects(["shop/app.py"], 'File "/srv/app.py", line 3, in <module>')).toHaveLength(1);
+    expect(suspects(["demo/app.js"], "> node app.js")).toEqual([]);
+  });
+  it("does not match a file inside a dependency", () => {
     expect(suspects(["src/cart/index.ts"], "at node_modules/lib/index.ts:1:1")).toEqual([]);
   });
 });

@@ -21,5 +21,9 @@ switch (process.env.BREAK) {
     break;
 }
 
+// Prices now come from the pricing service
+const pricingUrl = process.env.PRICING_URL;
+if (!pricingUrl) throw new Error("PRICING_URL is not set");
+
 const port = process.env.BREAK === "port" ? 3000 : 8080;
 createServer((_, res) => res.end("ok")).listen(port, () => console.log(`listening on ${port}`));

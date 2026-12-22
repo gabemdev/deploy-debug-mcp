@@ -92,9 +92,9 @@ export async function diagnoseContainer(docker: Docker, id: string, maxChars: nu
     `Last start: ${state.StartedAt.startsWith("0001-") ? "never" : state.StartedAt}`
   ];
   if (isLooping(detail)) lines.push("It is in a restart loop: Docker keeps starting it and it keeps stopping.");
-  const reason = state.Status === "running" ? undefined : explainExit(state);
+  const reason = state.Status === "running" ? undefined : explainExit(state, detail.HostConfig.Memory);
   if (reason) lines.push(`Meaning: ${redact(reason)}`);
-  if (state.OOMKilled && detail.HostConfig.Memory > 0) lines.push(`Memory limit: ${Math.round(detail.HostConfig.Memory / 1024 / 1024)} MB`);
+  if (detail.HostConfig.Memory > 0) lines.push(`Memory limit: ${Math.round(detail.HostConfig.Memory / 1024 / 1024)} MB`);
   // Names help to spot a missing variable. Values may be secrets, so they are never returned.
   const names = (config.Env ?? []).map(e => e.split("=")[0]!).sort();
   lines.push(`Environment variables set (names only): ${names.join(", ") || "none"}`);

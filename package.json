@@ -1,0 +1,34 @@
+{
+  "name": "deploy-debug-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets an AI agent trace a broken pull request through GitHub Actions to the Docker container it broke",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "deploy-debug-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit -p tsconfig.check.json",
+    "test": "vitest run",
+    "bench": "tsx bench/run.ts",
+    "demo": "tsx demo/demo.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

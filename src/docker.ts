@@ -116,7 +116,7 @@ export function demultiplex(raw: Buffer): string {
   return Buffer.concat(parts).toString("utf8");
 }
 
-export function explainExit(state: ContainerDetail["State"]): string | undefined {
+export function explainExit(state: ContainerDetail["State"], memoryLimit = 0): string | undefined {
   if (state.OOMKilled) return "The kernel killed it for going over its memory limit.";
   if (state.Error) return `Docker could not start it: ${state.Error}`;
   switch (state.ExitCode) {
@@ -124,7 +124,9 @@ export function explainExit(state: ContainerDetail["State"]): string | undefined
     case 125: return "Docker itself failed to run the container.";
     case 126: return "The command was found but could not be executed. Check file permissions and the CPU architecture of the image.";
     case 127: return "The command was not found in the image. Check CMD, ENTRYPOINT and PATH.";
-    case 137: return "It was killed with SIGKILL. Docker did not record running out of memory, so look for a docker kill, or a stop that timed out.";
+    case 137: return memoryLimit > 0
+      ? "It was killed with SIGKILL. The container has a memory limit, so going over it is a likely cause, but Docker did not record that. A docker kill or a stop that timed out look the same."
+      : "It was killed with SIGKILL. It has no memory limit of its own, so look for a docker kill, a stop that timed out, or a host that ran out of memory.";
     case 139: return "It crashed with a segmentation fault.";
     case 143: return "It was stopped with SIGTERM, which is what docker stop and most deploys send.";
     default: return "The application exited by itself. Its own log should say why.";

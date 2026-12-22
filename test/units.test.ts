@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { assertAllowed, loadConfig } from "../src/config.js";
 import { isBroken } from "../src/diagnose.js";
-import { demultiplex, Docker } from "../src/docker.js";
+import { demultiplex, Docker, explainExit } from "../src/docker.js";
 import { cleanLines, excerpt } from "../src/excerpt.js";
 import { matchContainers } from "../src/match.js";
 import { redact } from "../src/redact.js";
@@ -137,6 +137,12 @@ describe("container state", () => {
   it("accepts a container that recovered, or was only just started", () => {
     expect(isBroken(running, started + 3_600_000)).toBe(false);
     expect(isBroken({ ...running, RestartCount: 0 }, started + 500)).toBe(false);
+  });
+  it("calls a memory kill certain only when Docker recorded it", () => {
+    const killed = { ...detail.State, Status: "exited", ExitCode: 137 };
+    expect(explainExit({ ...killed, OOMKilled: true }, 1)).toMatch(/going over its memory limit/);
+    expect(explainExit(killed, 100_000_000)).toMatch(/likely cause/);
+    expect(explainExit(killed, 0)).not.toMatch(/likely/);
   });
   it("ignores an old health result on a container that stopped cleanly", () => {
     const stopped = { ...running, RestartCount: 0, State: { ...running.State, Status: "exited", Health: { Status: "unhealthy", FailingStreak: 0, Log: null } } };

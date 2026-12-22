@@ -47,7 +47,7 @@ The demo exposed a second problem. Between two crashes, such a container is brie
 
 ## Exit code 137
 
-People often read 137 as out of memory. It only means SIGKILL, which `docker kill` and a slow `docker stop` also cause. The server reports a memory kill only when Docker recorded one.
+People often read 137 as out of memory. It only means SIGKILL, which `docker kill` and a slow `docker stop` also cause. Docker has an `OOMKilled` flag, but it cannot be trusted to be set: the same demo container that sets it on one machine did not set it on GitHub's runners. So the server states a memory kill as fact only when Docker recorded one. If the flag is missing and the container has a memory limit, it calls a memory kill likely and names the alternatives.
 
 ## Read-only
 
